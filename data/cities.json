@@ -1,0 +1,52 @@
+{
+  "cities": [
+    {
+      "id": "f7e9",
+      "cityName": "Chichibu",
+      "country": "JP",
+      "emoji": "🇯🇵",
+      "date": "2026-04-30T13:14:22.000Z",
+      "notes": "",
+      "position": {
+        "lat": "36.02663949944509",
+        "lng": "139.0908192072774"
+      }
+    },
+    {
+      "id": "5a9f",
+      "cityName": "Canillo",
+      "country": "AD",
+      "emoji": "🇦🇩",
+      "date": "2025-07-23T13:55:36.610Z",
+      "notes": "",
+      "position": {
+        "lat": "42.61606455485726",
+        "lng": "1.6918945312500002"
+      }
+    },
+    {
+      "id": "09e4",
+      "cityName": "Hyderabad",
+      "country": "IN",
+      "emoji": "🇮🇳",
+      "date": "2025-07-23T13:56:03.347Z",
+      "notes": "",
+      "position": {
+        "lat": "17.510976921644644",
+        "lng": "78.40599060058595"
+      }
+    },
+    {
+      "id": "c7e1",
+      "cityName": "Vijayawada",
+      "country": "IN",
+      "emoji": "🇮🇳",
+      "date": "2025-07-23T15:04:37.222Z",
+      "notes": "",
+      "position": {
+        "lat": "16.517147069096666",
+        "lng": "80.59570312500001"
+      }
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+/* eslint-disable no-unused-vars */
+// "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=0&longitude=0"
+
+import { useEffect, useState } from "react";
+
+import styles from "./Form.module.css";
+import Button from "./Button";
+import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { useCities } from "../Contexts/CitiesContext";
+
+
+export function convertToEmoji(countryCode) {
+  const codePoints = countryCode
+    .toUpperCase()
+    .split("")
+    .map((char) => 127397 + char.charCodeAt());
+  return String.fromCodePoint(...codePoints);
+}
+
+function Form() {
+  const {createCity,deleteCity}=useCities();
+  const [cityName, setCityName] = useState("");
+  const [country, setCountry] = useState("");
+  const [date, setDate] = useState(new Date());
+  const [notes, setNotes] = useState("");
+  const  [emoji, setEmoji]= useState("");
+  const navigate = useNavigate();
+  const [LocationError, setLocationError] = useState("");
+
+
+  const [SearchParams, setSearchParams] = useSearchParams();
+  const mapLat=SearchParams.get("lat");
+  const mapLng=SearchParams.get("lng");
+  console.log(mapLat);
+  console.log(mapLng);
+
+  useEffect(()=>{
+    async function fetchCityData() {
+      setLocationError("");
+      try {
+        const res = await fetch(
+          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${mapLat}&longitude=${mapLng}`
+        );
+        const data = await res.json();
+        console.log(data);
+        if(!data.countryCode) throw new Error("City not found");
+        setCityName(data.city || data.locality || "");
+        setCountry(data.countryCode);
+        setEmoji(convertToEmoji(data.countryCode));
+      } catch (e) {
+        setLocationError(e.message);
+      }
+    }
+    fetchCityData();
+  },[mapLat,mapLng]);
+
+  function handlesubmit(e) {
+    
+    e.preventDefault();
+    if(!cityName || !date) return;
+    const newCity = {
+      cityName,
+      country,
+      emoji,
+      date,
+      notes,
+      position: { lat: mapLat, lng: mapLng },
+    };
+
+    createCity(newCity);
+    
+    
+    navigate("/app");
+  }
+  if(LocationError) return <h2>{LocationError}</h2>
+  return (
+    <form className={styles.form} onSubmit={handlesubmit}>
+      <div className={styles.row}>
+        <label htmlFor="cityName">City name</label>
+        <input
+          id="cityName"
+          onChange={(e) => setCityName(e.target.value)}
+          value={cityName}
+        />
+        {/* <span className={styles.flag}>{emoji}</span> */}
+      </div>
+
+      <div className={styles.row}>
+        <label htmlFor="date">When did you go to {cityName}?</label>
+        <DatePicker
+          id="date"
+          onChange={(date) => setDate(date)}
+          selected={date}
+          dateFormat="dd/MM/yyyy"
+        />
+      </div>
+
+      <div className={styles.row}>
+        <label htmlFor="notes">Notes about your trip to {cityName}</label>
+        <textarea
+          id="notes"
+          onChange={(e) => setNotes(e.target.value)}
+          value={notes}
+        />
+      </div>
+
+      <div className={styles.buttons}>
+        <Button type="primary">Add</Button>
+        <Button type="back" onClick={(e) => {
+          e.preventDefault();
+          navigate(-2);
+          }}>&larr; Back</Button>
+      </div>
+    </form>
+  );
+}
+
+export default Form;
